@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dancerzone Radio</title>
+
+<style>
+body {
+    margin: 0;
+    background: radial-gradient(circle at top, #0f1020, #05050a);
+    font-family: Arial, sans-serif;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.player {
+    width: 340px;
+    background: linear-gradient(145deg, #15152a, #0b0b14);
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 0 25px rgba(0,255,255,0.25);
+    border: 1px solid rgba(0,255,255,0.15);
+}
+
+.logo {
+    width: 110px;
+    border-radius: 16px;
+    margin-bottom: 10px;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #00e5ff;
+}
+
+.subtitle {
+    font-size: 12px;
+    opacity: 0.7;
+    margin-bottom: 10px;
+}
+
+.btn {
+    margin-top: 10px;
+    padding: 12px;
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.play {
+    background: #00e5ff;
+    color: black;
+}
+
+.stop {
+    background: #ff004c;
+    color: white;
+}
+
+.vol {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.status {
+    margin-top: 10px;
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+.live {
+    color: #00ff99;
+    font-weight: bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="player">
+    <img class="logo" src="https://via.placeholder.com/120x120.png?text=DZ+Radio">
+
+    <div class="title">Dancerzone Radio</div>
+    <div class="subtitle">🎧 Rhythm • Dance • Anime Vibes</div>
+
+    <button class="btn play" id="playBtn">▶ Play</button>
+    <button class="btn stop" id="stopBtn">⏹ Stop</button>
+
+    <input type="range" class="vol" min="0" max="1" step="0.01" value="0.8" id="volume">
+
+    <div class="status" id="status">Listo</div>
+    <div class="status live" id="song">🎵 Cargando metadata...</div>
+</div>
+
+<audio id="radio" crossorigin="anonymous"></audio>
+
+<script>
+const STREAM_URL = "https://dancerzone.radio12345.com/stream";
+
+const radio = document.getElementById("radio");
+const status = document.getElementById("status");
+const song = document.getElementById("song");
+const volume = document.getElementById("volume");
+
+let isPlaying = false;
+
+// PLAY
+document.getElementById("playBtn").onclick = async () => {
+    radio.src = STREAM_URL;
+    radio.volume = volume.value;
+
+    try {
+        await radio.play();
+        isPlaying = true;
+        status.innerText = "🔴 En vivo";
+    } catch (e) {
+        status.innerText = "Error al reproducir";
+    }
+};
+
+// STOP
+document.getElementById("stopBtn").onclick = () => {
+    radio.pause();
+    radio.src = "";
+    isPlaying = false;
+    status.innerText = "Detenido";
+};
+
+// VOLUME
+volume.addEventListener("input", () => {
+    radio.volume = volume.value;
+});
+
+// AUTO RECONNECT
+setInterval(() => {
+    if (isPlaying && radio.paused) {
+        radio.src = STREAM_URL;
+        radio.play().catch(()=>{});
+        status.innerText = "🔄 Reconectando...";
+    }
+}, 5000);
+
+// METADATA (SIMULADO - puedes conectarlo luego a Icecast JSON si quieres PRO total)
+setInterval(() => {
+    if (isPlaying) {
+        song.innerText = "🎵 Now playing: Dancerzone Live Mix";
+    }
+}, 4000);
+</script>
+
+</body>
+</html>
